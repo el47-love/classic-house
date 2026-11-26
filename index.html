@@ -83,6 +83,7 @@
   vertical-align: middle;
 }
 #dashboardModal #dashboardNotice {
+  display: none;
   font-size: 14px;
   padding: 15px 18px;
   margin: 0;
@@ -303,7 +304,7 @@
 <header class="top"><div class="wrap nav">
 <div class="logo">CLASSIC <span>HOUSE</span><small style="font-size:10px;color:#a8b8d1">.COM</small></div>
 <nav class="links"><button class="active" data-page="home">Home</button><button data-page="explore">Explore Music</button><button data-page="trending">Trending</button><button data-page="artists">Artists</button></nav>
-<div class="nav-actions"><button class="secondary" onclick="openModal('loginModal')">Artist Login</button><button class="btn small" onclick="openModal('uploadModal')">＋ Upload Music</button></div>
+<div class="nav-actions"><button id="accountNavButton" class="secondary" onclick="openAccountPortal()">Artist Login</button><button class="btn small" onclick="openModal('uploadModal')">＋ Upload Music</button></div>
 </div></header>
 <main class="wrap">
 <section class="hero" id="hero"><div><div class="eyebrow">THE SOUND OF AFRICA</div><h1>Your Music.<br><span>Your Platform.</span><br>Your Audience.</h1><p>Discover fresh African sounds, support independent artists and download the music you love. Built in Zambia, made for the world.</p><div class="hero-actions"><button class="btn" onclick="go('explore')">Explore music →</button><button class="btn secondary" onclick="openModal('uploadModal')">I'm an artist · Upload a song</button></div></div><div class="hero-art"><div class="disc"></div><div class="hero-note"><b>CLASSIC HOUSE.COM</b><small>Discover • Stream • Download</small></div></div></section>
@@ -400,14 +401,20 @@
 </div><button class="btn" type="submit" style="width:100%">Continue to K50 payment instructions</button></form></div></div>
 <div class="modal" id="loginModal"><div class="modalbox"><div class="modalhead"><h2>Artist portal</h2><button class="close" onclick="closeModal('loginModal')">✕</button></div><div class="notice">Create an artist account or sign in with your email and password. Use a valid email address.</div><form id="loginForm"><div class="formgroup"><label>Artist / stage name (for new accounts)</label><input class="field" id="loginName" placeholder="Your artist name"></div><div class="formgroup"><label>Email</label><input class="field" id="loginContact" type="email" required placeholder="you@example.com"></div><div class="formgroup"><label>Password</label><input class="field" id="loginPassword" type="password" minlength="8" required placeholder="At least 8 characters"></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit">Sign in</button><button class="btn secondary" type="button" onclick="registerArtist()">Create account</button></div></form></div></div>
 <div class="modal" id="checkoutModal"><div class="modalbox"><div class="modalhead"><h2>Airtel Money payment</h2><button class="close" onclick="closeModal('checkoutModal')">✕</button></div><div class="statgrid"><div class="stat"><small>Publishing fee</small><strong>K50</strong></div><div class="stat"><small>Submission</small><strong id="checkoutSong" style="font-size:15px">Song</strong></div></div><div class="notice"><b>Pay K50 to Airtel Money:</b><br><div style="font-size:25px;font-weight:900;color:#fff;margin:7px 0">0779 885 869</div>After paying, send a screenshot of the successful transaction to this same number on WhatsApp. Include your artist name and song title in the message. Do not send your PIN or password.</div><button class="btn" style="width:100%;margin-bottom:10px" onclick="openPaymentWhatsApp()">Open WhatsApp chat to send your screenshot</button><div class="formgroup"><label>Transaction ID (optional)</label><input class="field" id="paymentReference" placeholder="Enter Airtel transaction ID if available"></div><button class="btn secondary" style="width:100%" onclick="reportManualPayment()">I've paid and sent my WhatsApp screenshot</button><p class="muted" style="font-size:12px;margin-top:10px">This only tells us that you have made a payment. It does not confirm payment. Your song stays unpublished until an administrator verifies the money received and approves the song.</p></div></div>
-<div class="modal" id="dashboardModal"><div class="modalbox"><div class="modalhead"><h2 id="dashTitle">Artist dashboard</h2><button class="close" onclick="closeModal('dashboardModal')">✕</button></div><div class="statgrid" id="dashStats"></div><div class="tabs"><button class="tab active" onclick="dashTab('submissions',this)">My submissions</button><button class="tab" onclick="dashTab('profile',this)">My Artist Profile</button><button id="adminPreviewTab" class="tab" style="display:none" onclick="dashTab('admin',this)">Admin preview</button><button id="registeredArtistsTab" class="tab" style="display:none" onclick="dashTab('artists',this)">Registered Artists</button></div><div id="dashContent"></div><div class="notice" id="dashboardNotice">Your account data is loaded securely from Classic House.com.</div></div></div>
+<div class="modal" id="dashboardModal"><div class="modalbox"><div class="modalhead"><h2 id="dashTitle">Artist dashboard</h2><div style="display:flex;gap:8px;align-items:center"><button class="btn secondary small" onclick="logoutDashboard()">Log out</button><button class="close" onclick="closeModal('dashboardModal')">✕</button></div></div><div class="statgrid" id="dashStats"></div><div class="tabs"><button class="tab active" onclick="dashTab('submissions',this)">My submissions</button><button class="tab" onclick="dashTab('profile',this)">My Artist Profile</button><button id="adminPreviewTab" class="tab" style="display:none" onclick="dashTab('admin',this)">Admin Review</button><button id="registeredArtistsTab" class="tab" style="display:none" onclick="dashTab('artists',this)">Registered Artists</button></div><div id="dashContent"></div><div class="notice" id="dashboardNotice">Your account data is loaded securely from Classic House.com.</div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/ffmpeg.js"></script>
 <script>
 const SUPABASE_URL = "https://pmsvhzbpxktnsexwubab.supabase.co"; // Replace with your Supabase Project URL
 const SUPABASE_ANON_KEY = "sb_publishable_eP1e5_PLFukpq3Njs0ZKgA_6sKmUtMd"; // Replace with your Supabase anon/public key
 const supabaseReady = !SUPABASE_URL.includes("YOUR-PROJECT") && !SUPABASE_ANON_KEY.includes("YOUR_");
-const sb = supabaseReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+const sb = supabaseReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true
+  }
+}) : null;
 let session=null;
 const API = "/api";
 async function api(path, options={}) { if(!session) { const {data}=await sb.auth.getSession(); session=data.session; } const headers={...(options.headers||{})}; if(session?.access_token) headers.Authorization=`Bearer ${session.access_token}`; if(options.body && !(options.body instanceof FormData)) headers["Content-Type"]="application/json"; const r=await fetch(API+path,{...options,headers,body:options.body && !(options.body instanceof FormData)?JSON.stringify(options.body):options.body}); const d=await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.error||"Request failed"); return d; }
@@ -835,7 +842,7 @@ youtube_url:document.getElementById('profileYoutube').value.trim()||null
 try{
 const d=await api('/artist-profile',{method:'PATCH',body});
 if(body.artist_name)currentArtist=body.artist_name;
-document.getElementById('dashboardNotice').textContent=d.message||'Artist profile saved.';
+document.getElementById('dashboardNotice').textContent=d.message||'Artist profile saved.'; document.getElementById('dashboardNotice').style.display='block';
 alert('Artist profile saved successfully.');
 }catch(e){alert('Could not save profile: '+e.message);}
 }
@@ -925,6 +932,10 @@ async function dashTab(which,el){
 if((which==='admin'||which==='artists')&&dashboardUserRole!=='admin'){
 return;
 }
+document.getElementById('dashboardNotice').style.display = 'none';
+document.getElementById('dashStats').style.display =
+  which === 'submissions' ? 'grid' : 'none';
+
 if(el){
 document.querySelectorAll('#dashboardModal .tab').forEach(x=>x.classList.remove('active'));
 el.classList.add('active');
@@ -934,7 +945,20 @@ await loadArtistProfile();
 return;
 }
 if(which==='submissions'){
-await showDashboard();
+try {
+  const d = await api('/my-songs');
+  const mine = d.songs || [];
+  document.getElementById('dashStats').innerHTML =
+    `<div class="stat"><small>Submissions</small><strong>${mine.length}</strong></div>
+     <div class="stat"><small>Published</small><strong>${mine.filter(s=>s.status==='published').length}</strong></div>
+     <div class="stat"><small>Pending</small><strong>${mine.filter(s=>s.status!=='published').length}</strong></div>`;
+  document.getElementById('dashContent').innerHTML = mine.length
+    ? `<div class="tablewrap"><table><tr><th>Song</th><th>Status</th><th>Payment</th></tr>${mine.map(s=>`<tr><td>${escapeHtml(s.title)}</td><td><span class="status">${escapeHtml(s.status)}</span></td><td>${escapeHtml(s.payment_status)}</td></tr>`).join('')}</table></div>`
+    : '<p class="muted">No submissions yet. Upload your first song to get started.</p>';
+} catch(e) {
+  document.getElementById('dashContent').innerHTML =
+    '<p class="muted">' + escapeHtml(e.message) + '</p>';
+}
 return;
 }
 if(which==='artists'){
@@ -1207,7 +1231,66 @@ function downloadSong(id){
   a.download=(s.title||'classic-house-track')+'.mp3';
   a.click();
 }
-if(sb){sb.auth.onAuthStateChange((_event,newSession)=>{session=newSession;});}
+function syncAccountNav() {
+  const button = document.getElementById('accountNavButton');
+  if (button) button.textContent = session ? 'My Dashboard' : 'Artist Login';
+}
+
+function openAccountPortal() {
+  if (session) showDashboard();
+  else openModal('loginModal');
+}
+
+async function logoutDashboard() {
+  if (!sb) return;
+  if (!confirm('Are you sure you want to log out?')) return;
+
+  try {
+    const { error } = await sb.auth.signOut();
+    if (error) throw error;
+
+    session = null;
+    currentArtist = '';
+    dashboardUserRole = 'artist';
+
+    closeModal('dashboardModal');
+    closeModal('loginModal');
+    syncAccountNav();
+    alert('You have been logged out.');
+  } catch (e) {
+    alert('Could not log out: ' + e.message);
+  }
+}
+
+if (sb) {
+  sb.auth.onAuthStateChange((_event, newSession) => {
+    session = newSession;
+
+    if (newSession) {
+      currentArtist = newSession.user.user_metadata?.artist_name || newSession.user.email || '';
+    } else {
+      currentArtist = '';
+      dashboardUserRole = 'artist';
+    }
+
+    syncAccountNav();
+  });
+
+  sb.auth.getSession().then(({ data, error }) => {
+    if (error) {
+      console.warn('Could not restore saved session:', error.message);
+      return;
+    }
+
+    session = data.session;
+
+    if (session) {
+      currentArtist = session.user.user_metadata?.artist_name || session.user.email || '';
+    }
+
+    syncAccountNav();
+  });
+}
 makeChips();loadSongs();
 
 </script>
