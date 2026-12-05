@@ -28,6 +28,7 @@ export default async function handler(req, res) {
       .from('songs')
       .select('id,title,artist,genre,status,payment_status,downloads,streams,created_at')
       .eq('user_id', auth.user.id)
+      .is('release_album_id', null)
       .order('created_at', { ascending: false });
 
     if (error) {

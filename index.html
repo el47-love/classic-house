@@ -334,10 +334,15 @@
 <option>International</option>
 </select>
 </div>
+<div id="homeDiscovery">
+<div class="discovery-block"><div class="section-head"><div><div class="eyebrow">JUST ARRIVED</div><h2>Latest Releases</h2></div></div><div class="grid" id="latestSongs"></div></div>
+<div class="discovery-block"><div class="section-head"><div><div class="eyebrow">MOVING RIGHT NOW</div><h2>Trending This Week</h2></div></div><div class="grid" id="trendingSongs"></div></div>
+<div class="discovery-block"><div class="section-head"><div><div class="eyebrow">LISTENER FAVOURITES</div><h2>Popular Songs</h2></div></div><div class="grid" id="popularSongs"></div></div>
+</div>
 <div class="chips" id="chips"></div><div class="grid" id="songGrid"></div><div id="empty" class="empty hide">No songs found. Try another search or check back for new releases.</div></section>
 <section class="section"><div class="banner"><div><div class="eyebrow">FOR THE NEXT GENERATION</div><h2>Are you ready to be heard?</h2><p>Upload your track, submit it for review and share it with music lovers.</p></div><button class="btn" onclick="openModal('uploadModal')">Publish your music</button></div></section>
 <section class="section"><div class="section-head"><div><div class="eyebrow">HOW IT WORKS</div><h2>Get your music out there</h2></div></div><div class="grid" style="grid-template-columns:repeat(3,1fr)"><div class="song"><div class="eyebrow">01 · SUBMIT</div><h3>Upload your song</h3><p>Add your MP3, artwork and song details in the artist portal.</p></div><div class="song"><div class="eyebrow">02 · PAY</div><h3>K50 publishing fee</h3><p>Complete the publishing fee payment for each song submission.</p></div><div class="song"><div class="eyebrow">03 · GET PUBLISHED</div><h3>Review and approval</h3><p>Our team reviews rights and quality. Approved tracks go live.</p></div></div></section>
-<section class="section" id="artistArea"><div class="section-head"><div><div class="eyebrow">ARTIST CENTRE</div><h2>Manage your music</h2><p class="sub">Sign in to view your submissions and upload history.</p></div><button class="btn secondary" onclick="openModal('loginModal')">Open artist dashboard</button></div></section>
+<section class="section" id="artistArea"><div class="section-head"><div><div class="eyebrow">ARTIST CENTRE</div><h2>Manage your music</h2><p class="sub">Sign in to view your submissions and upload history.</p></div><button id="artistDashboardButton" class="btn secondary" onclick="openAccountPortal()">Open artist dashboard</button></div></section>
 </main>
 <footer class="footer"><div class="wrap footerrow"><div><div class="logo">CLASSIC <span>HOUSE</span><small style="font-size:10px;color:#a8b8d1">.COM</small></div><p>Discover • Stream • Download</p></div><div>© 2026 Classic House.com · Zambia<br><small>Music belongs to its rightful creators.</small></div></div></footer>
 <div class="player" id="player">
@@ -401,7 +406,7 @@
 </div><button class="btn" type="submit" style="width:100%">Continue to K50 payment instructions</button></form></div></div>
 <div class="modal" id="loginModal"><div class="modalbox"><div class="modalhead"><h2>Artist portal</h2><button class="close" onclick="closeModal('loginModal')">✕</button></div><div class="notice">Create an artist account or sign in with your email and password. Use a valid email address.</div><form id="loginForm"><div class="formgroup"><label>Artist / stage name (for new accounts)</label><input class="field" id="loginName" placeholder="Your artist name"></div><div class="formgroup"><label>Email</label><input class="field" id="loginContact" type="email" required placeholder="you@example.com"></div><div class="formgroup"><label>Password</label><input class="field" id="loginPassword" type="password" minlength="8" required placeholder="At least 8 characters"></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit">Sign in</button><button class="btn secondary" type="button" onclick="registerArtist()">Create account</button></div></form></div></div>
 <div class="modal" id="checkoutModal"><div class="modalbox"><div class="modalhead"><h2>Airtel Money payment</h2><button class="close" onclick="closeModal('checkoutModal')">✕</button></div><div class="statgrid"><div class="stat"><small>Publishing fee</small><strong>K50</strong></div><div class="stat"><small>Submission</small><strong id="checkoutSong" style="font-size:15px">Song</strong></div></div><div class="notice"><b>Pay K50 to Airtel Money:</b><br><div style="font-size:25px;font-weight:900;color:#fff;margin:7px 0">0779 885 869</div>After paying, send a screenshot of the successful transaction to this same number on WhatsApp. Include your artist name and song title in the message. Do not send your PIN or password.</div><button class="btn" style="width:100%;margin-bottom:10px" onclick="openPaymentWhatsApp()">Open WhatsApp chat to send your screenshot</button><div class="formgroup"><label>Transaction ID (optional)</label><input class="field" id="paymentReference" placeholder="Enter Airtel transaction ID if available"></div><button class="btn secondary" style="width:100%" onclick="reportManualPayment()">I've paid and sent my WhatsApp screenshot</button><p class="muted" style="font-size:12px;margin-top:10px">This only tells us that you have made a payment. It does not confirm payment. Your song stays unpublished until an administrator verifies the money received and approves the song.</p></div></div>
-<div class="modal" id="dashboardModal"><div class="modalbox"><div class="modalhead"><h2 id="dashTitle">Artist dashboard</h2><div style="display:flex;gap:8px;align-items:center"><button class="btn secondary small" onclick="logoutDashboard()">Log out</button><button class="close" onclick="closeModal('dashboardModal')">✕</button></div></div><div class="statgrid" id="dashStats"></div><div class="tabs"><button class="tab active" onclick="dashTab('submissions',this)">My submissions</button><button class="tab" onclick="dashTab('profile',this)">My Artist Profile</button><button id="adminPreviewTab" class="tab" style="display:none" onclick="dashTab('admin',this)">Admin Review</button><button id="registeredArtistsTab" class="tab" style="display:none" onclick="dashTab('artists',this)">Registered Artists</button></div><div id="dashContent"></div><div class="notice" id="dashboardNotice">Your account data is loaded securely from Classic House.com.</div></div></div>
+<div class="modal" id="dashboardModal"><div class="modalbox"><div class="modalhead"><h2 id="dashTitle">Artist dashboard</h2><div style="display:flex;gap:8px;align-items:center"><button class="btn secondary small" onclick="logoutDashboard()">Log out</button><button class="close" onclick="closeModal('dashboardModal')">✕</button></div></div><div class="statgrid" id="dashStats"></div><div class="tabs"><button class="tab active" onclick="dashTab('submissions',this)">My submissions</button><button class="tab" onclick="dashTab('releases',this)">Albums &amp; EPs</button><button class="tab" onclick="dashTab('profile',this)">My Artist Profile</button><button id="adminPreviewTab" class="tab" style="display:none" onclick="dashTab('admin',this)">Admin Review</button><button id="registeredArtistsTab" class="tab" style="display:none" onclick="dashTab('artists',this)">Registered Artists</button></div><div id="dashContent"></div><div class="notice" id="dashboardNotice">Your account data is loaded securely from Classic House.com.</div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/ffmpeg.js"></script>
 <script>
@@ -417,7 +422,19 @@ const sb = supabaseReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_A
 }) : null;
 let session=null;
 const API = "/api";
-async function api(path, options={}) { if(!session) { const {data}=await sb.auth.getSession(); session=data.session; } const headers={...(options.headers||{})}; if(session?.access_token) headers.Authorization=`Bearer ${session.access_token}`; if(options.body && !(options.body instanceof FormData)) headers["Content-Type"]="application/json"; const r=await fetch(API+path,{...options,headers,body:options.body && !(options.body instanceof FormData)?JSON.stringify(options.body):options.body}); const d=await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.error||"Request failed"); return d; }
+async function api(path, options={}) {
+  if (!sb) throw new Error("Supabase is not configured.");
+  const {data, error} = await sb.auth.getSession();
+  if (error) throw error;
+  session = data.session;
+  const headers = {...(options.headers || {})};
+  if (session?.access_token) headers.Authorization = `Bearer ${session.access_token}`;
+  if (options.body && !(options.body instanceof FormData)) headers["Content-Type"] = "application/json";
+  const r = await fetch(API + path, {...options, headers, body: options.body && !(options.body instanceof FormData) ? JSON.stringify(options.body) : options.body});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || "Request failed");
+  return d;
+}
 const genres=['All','Zambian Music','Afrobeat','Hip-hop','Dancehall','Gospel','R&B','Amapiano','Afro-pop','Reggae','Traditional Music','International'];
 let songs=[];
 let artists=[];
@@ -440,6 +457,7 @@ async function loadSongs(){
       countries.map(c=>'<option value="'+escapeHtml(c)+'">'+escapeHtml(c)+'</option>').join('');
 
     renderSongs();
+    loadHomeDiscovery();
   } catch(e){
     document.getElementById('songGrid').innerHTML='<div class="empty">Could not load music: '+escapeHtml(e.message)+'</div>';
   }
@@ -454,11 +472,82 @@ function songPageUrl(s){
   return '/song/'+encodeURIComponent(s.id)+'/'+slug;
 }
 
+
+function renderSongCards(list,targetId){
+  const target=document.getElementById(targetId);
+  if(!target) return;
+  if(!list.length){
+    target.innerHTML='<div class="empty">Music will appear here as songs are published.</div>';
+    return;
+  }
+  target.innerHTML=list.map(s=>{
+    const cover=s.cover_url
+      ? 'background-image:url('+escapeHtml(s.cover_url)+');background-size:cover;background-position:center'
+      : '';
+    const artwork=s.cover_url?'':escapeHtml((s.title||'').slice(0,2).toUpperCase());
+    return '<article class="song"><div class="cover" style="'+cover+'">'+artwork+'</div><h3>'+escapeHtml(s.title)+'</h3><p>'+escapeHtml(s.artist)+' · '+escapeHtml(s.genre)+'</p><a href="'+songPageUrl(s)+'" style="color:#35d0c1;font-size:12px">Song page</a><div class="song-actions"><button class="btn small" onclick="playSong(\''+s.id+'\')">▶ Play</button><button class="btn secondary small" onclick="downloadSong(\''+s.id+'\')">↓ Download</button></div><p style="margin-top:8px;font-size:11px">↓ '+(s.downloads||0)+' downloads · ♫ '+(s.streams||0)+' plays</p></article>';
+  }).join('');
+}
+
+
+let weeklyTrendingSongs=[];
+
+async function loadHomeDiscovery(){
+  const published=songs.filter(s=>s.status==='published');
+  const latest=[...published].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,4);
+  const popular=[...published].sort((a,b)=>((b.streams||0)+(b.downloads||0))-((a.streams||0)+(a.downloads||0))).slice(0,4);
+
+  renderSongCards(latest,'latestSongs');
+  renderSongCards(popular,'popularSongs');
+
+  const target=document.getElementById('trendingSongs');
+  target.innerHTML='<div class="empty">Loading this week’s trending music...</div>';
+
+  try{
+    const response=await fetch('/api/trending-songs');
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.error||'Could not load trending music');
+
+    const byId=new Map(published.map(s=>[s.id,s]));
+    weeklyTrendingSongs=(data.trending||[]).map(t=>{
+      const song=byId.get(t.song_id);
+      return song?{...song,streams:t.streams,downloads:t.downloads}:null;
+    }).filter(Boolean);
+
+    if(weeklyTrendingSongs.length){
+      renderSongCards(weeklyTrendingSongs.slice(0,4),'trendingSongs');
+    }else{
+      target.innerHTML='<div class="empty">Trending music will appear as listeners stream and download songs.</div>';
+    }
+
+    if(currentPage==='trending') renderSongs();
+  }catch(e){
+    target.innerHTML='<div class="empty">Trending music is temporarily unavailable.</div>';
+  }
+}
+
+
 function renderSongs(){
-  const q=document.getElementById('search').value.toLowerCase();
+  const q=document.getElementById('search').value.trim().toLowerCase();
   const country=document.getElementById('musicCountry').value;
-  const list=songs.filter(s=>s.status==='published'&&(selectedGenre==='All'||s.genre===selectedGenre)&&(!country||s.artist_country===country)&&(`${s.title} ${s.artist} ${s.genre}`).toLowerCase().includes(q));
+  const homeMode=currentPage==='home'&&!q&&selectedGenre==='All'&&!country;
+  const source=currentPage==='trending'?weeklyTrendingSongs:songs;
+
+  const list=source.filter(s=>s.status==='published'&&
+    (selectedGenre==='All'||s.genre===selectedGenre)&&
+    (!country||s.artist_country===country)&&
+    (`${s.title} ${s.artist} ${s.genre}`).toLowerCase().includes(q));
+
+  const discovery=document.getElementById('homeDiscovery');
+  const chips=document.getElementById('chips');
   const grid=document.getElementById('songGrid');
+  const empty=document.getElementById('empty');
+
+  discovery.classList.toggle('hide',!homeMode);
+  chips.classList.toggle('hide',homeMode);
+  grid.classList.toggle('hide',homeMode);
+  empty.classList.toggle('hide',homeMode||list.length>0);
+
   const explore=currentPage==='explore';
   grid.classList.toggle('explore-list',explore);
 
@@ -475,12 +564,18 @@ function renderSongs(){
         <button class="explore-download" onclick="event.stopPropagation();downloadSong('${s.id}')" aria-label="Download ${escapeHtml(s.title)}">↓</button>
       </article>`;
     }
-    return `<article class="song"><div class="cover" style="${s.cover_url?'background-image:url('+s.cover_url+');background-size:cover;background-position:center':''}">${s.cover_url?'':escapeHtml(s.title.slice(0,2).toUpperCase())}</div><h3>${escapeHtml(s.title)}</h3><p>${escapeHtml(s.artist)} · ${escapeHtml(s.genre)}</p><a href="${songPageUrl(s)}" style="color:#35d0c1;font-size:12px">Song page</a><div class="song-actions"><button class="btn small" onclick="playSong('${s.id}')">▶ Play</button><button class="btn secondary small" onclick="downloadSong('${s.id}')">↓ Download</button></div><p style="margin-top:8px;font-size:11px">↓ ${s.downloads||0} downloads · ♫ ${s.streams||0} plays</p></article>`;
+    return `<article class="song"><div class="cover" style="${s.cover_url?'background-image:url('+escapeHtml(s.cover_url)+');background-size:cover;background-position:center':''}">${s.cover_url?'':escapeHtml(s.title.slice(0,2).toUpperCase())}</div><h3>${escapeHtml(s.title)}</h3><p>${escapeHtml(s.artist)} · ${escapeHtml(s.genre)}</p><a href="${songPageUrl(s)}" style="color:#35d0c1;font-size:12px">Song page</a><div class="song-actions"><button class="btn small" onclick="playSong('${s.id}')">▶ Play</button><button class="btn secondary small" onclick="downloadSong('${s.id}')">↓ Download</button></div><p style="margin-top:8px;font-size:11px">↓ ${s.downloads||0} downloads · ♫ ${s.streams||0} plays</p></article>`;
   }).join('');
 
-  document.getElementById('empty').classList.toggle('hide',list.length>0);
-  document.getElementById('sectionTitle').textContent=selectedGenre==='All'?'Fresh on Classic House':selectedGenre;
+  empty.textContent=currentPage==='trending'&&!weeklyTrendingSongs.length
+    ?'Trending music will appear as listeners stream and download songs.'
+    :'No songs found. Try another search or check back for new releases.';
+  empty.classList.toggle('hide',homeMode||list.length>0);
+  document.getElementById('sectionTitle').textContent=
+    currentPage==='trending'?'Trending This Week':
+    selectedGenre==='All'?'Fresh on Classic House':selectedGenre;
 }
+
 
 function handleSearch(){
   if(currentPage==='artists') renderArtists();
@@ -550,18 +645,20 @@ function go(page){
   const artistPage=page==='artists';
   document.getElementById('artistFilters').classList.toggle('hide',!artistPage);
   document.getElementById('musicCountryFilter').classList.toggle('hide',artistPage);
-  document.getElementById('chips').classList.toggle('hide',artistPage);
+  document.getElementById('chips').classList.toggle('hide',artistPage||page==='home');
+  document.getElementById('homeDiscovery').classList.toggle('hide',page!=='home');
 
   if(page==='trending'){
     selectedGenre='All';
     document.getElementById('musicCountry').value='';
     document.getElementById('search').value='';
-    songs.sort((a,b)=>(b.downloads||0)-(a.downloads||0));
   }
 
   document.getElementById('search').placeholder=artistPage?'Search artist names...':'Search songs, artists or genres...';
 
   if(artistPage){
+    document.getElementById('songGrid').classList.remove('hide');
+    document.getElementById('empty').classList.add('hide');
     document.getElementById('sectionTitle').textContent='Artists on Classic House';
     if(!artistsLoaded) loadArtists();
     else renderArtists();
@@ -718,7 +815,7 @@ document.getElementById('uploadForm').addEventListener('submit', async e => {
   }
 });
 async function registerArtist(){if(!supabaseReady){alert('The site owner must configure Supabase first.');return;}const email=document.getElementById('loginContact').value.trim(),password=document.getElementById('loginPassword').value,name=document.getElementById('loginName').value.trim();if(!name||!email||password.length<8){alert('Enter artist name, email and a password of at least 8 characters.');return;}try{const {data,error}=await sb.auth.signUp({email,password,options:{data:{artist_name:name}}});if(error)throw error;if(data.session)session=data.session;alert('Account created. If email confirmation is enabled, check your inbox, confirm your email, then sign in.');if(data.session){currentArtist=name;closeModal('loginModal');showDashboard();}}catch(e){alert(e.message);}}
-document.getElementById('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(!supabaseReady){alert('The site owner must configure Supabase first.');return;}try{const {data,error}=await sb.auth.signInWithPassword({email:document.getElementById('loginContact').value.trim(),password:document.getElementById('loginPassword').value});if(error)throw error;session=data.session;currentArtist=document.getElementById('loginName').value.trim()||data.user.user_metadata.artist_name||data.user.email;closeModal('loginModal');showDashboard();}catch(err){alert(err.message);}});
+document.getElementById('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(!supabaseReady){alert('The site owner must configure Supabase first.');return;}try{const {data,error}=await sb.auth.signInWithPassword({email:document.getElementById('loginContact').value.trim(),password:document.getElementById('loginPassword').value});if(error)throw error;session=data.session;syncAccountNav();currentArtist=document.getElementById('loginName').value.trim()||data.user.user_metadata.artist_name||data.user.email;closeModal('loginModal');showDashboard();}catch(err){alert(err.message);}});
 function openPaymentWhatsApp(){if(!pendingSong)return;const message=`Hello Classic House.com, I have paid the K50 publishing fee for my song. Artist: ${currentArtist}. Song: ${pendingSong.title}. I am sending my Airtel Money payment screenshot for verification.`;window.open('https://wa.me/260779885869?text='+encodeURIComponent(message),'_blank','noopener');}
 async function reportManualPayment(){if(!pendingSong)return;try{const reference=document.getElementById('paymentReference').value.trim();const d=await api('/payments-manual',{method:'POST',body:{song_id:pendingSong.id,transaction_reference:reference||null}});closeModal('checkoutModal');document.getElementById('uploadForm').reset();document.getElementById('paymentReference').value='';alert(d.message);pendingSong=null;showDashboard();}catch(e){alert(e.message);}}
 let dashboardUserRole='artist';
@@ -928,6 +1025,331 @@ async function loadRegisteredArtists(page = 1) {
   }
 }
 
+
+async function loadMyReleases(){
+  const content = document.getElementById('dashContent');
+  content.innerHTML = '<p class="muted">Loading your albums and EPs...</p>';
+  try {
+    const d = await api('/my-releases');
+    const albums = d.releases || [];
+    const eligible = d.eligible_songs || [];
+
+    let html = `
+      <div class="notice">
+        **Publishing fees:** Single song K50 · EP K150 · Album K500.
+        Album and EP fees are one-time permanent payments.
+      </div>
+      <div class="notice">
+        <h3>Create a release</h3>
+        <div class="field">
+          <label>Release title</label>
+          <input id="newReleaseTitle" maxlength="150" placeholder="Enter album or EP title">
+        </div>
+        <div class="field">
+          <label>Release type</label>
+          <select id="newReleaseType">
+            <option value="album">Album — K500</option>
+            <option value="ep">EP — K150</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Description (optional)</label>
+          <textarea id="newReleaseDescription" maxlength="2000" placeholder="Tell listeners about this release"></textarea>
+        </div>
+        <button class="btn" onclick="createMyRelease()">Create release</button>
+      </div>
+    `;
+
+    if (!albums.length) {
+      html += '<p class="muted">You have not created any albums or EPs yet.</p>';
+    }
+
+    for (const a of albums) {
+      const id = escapeHtml(a.id);
+      const tracks = (a.album_tracks || []).slice().sort((x,y) => x.track_number - y.track_number);
+      const payments = (a.release_payments || []).slice().sort((x,y) => new Date(y.created_at) - new Date(x.created_at));
+      const payment = payments[0] || {};
+      const editable = ['draft','changes_requested'].includes(a.status);
+      const fee = a.release_type === 'ep' ? 150 : 500;
+      const trackRows = tracks.length
+        ? tracks.map((t, i) => `
+            <tr>
+              <td>${i + 1}</td>
+              <td>${escapeHtml(t.songs?.title || 'Song')}</td>
+              <td>${editable ? `<button class="btn secondary small" onclick="removeReleaseTrack('${id}','${escapeHtml(t.id)}')">Remove</button>` : ''}</td>
+            </tr>`).join('')
+        : '<tr><td colspan="3">No tracks added yet.</td></tr>';
+
+      html += `
+        <div class="notice" style="margin-top:18px">
+          <h3>${escapeHtml(a.title)}</h3>
+          <p><span class="status">${escapeHtml(a.release_type)}</span>
+          <span class="status">${escapeHtml(a.status)}</span></p>
+          <p class="muted">Publishing fee: K${fee} · Tracks: ${tracks.length}</p>
+          ${a.status === 'changes_requested' ? '<p>Please make the requested changes and resubmit. Your confirmed payment remains valid; you do not need to pay again.</p>' : ''}
+          ${editable ? `
+            <div class="field">
+              <label>Release title</label>
+              <input id="release-title-${id}" maxlength="150" value="${escapeHtml(a.title)}">
+            </div>
+            <div class="field">
+              <label>Description</label>
+              <textarea id="release-description-${id}" maxlength="2000">${escapeHtml(a.description || '')}</textarea>
+            </div>
+            <button class="btn secondary small" onclick="updateMyRelease('${id}')">Save changes</button>
+            <h4>Tracklist</h4>
+            <div class="tablewrap"><table>
+              <tr><th>#</th><th>Song</th><th>Action</th></tr>
+              ${trackRows}
+            </table></div>
+            <div class="field">
+              <label>Add one of your published songs</label>
+              <select id="release-song-${id}">
+                <option value="">Choose a song</option>
+                ${eligible.map(song => `<option value="${escapeHtml(song.id)}">${escapeHtml(song.title)}</option>`).join('')}
+              </select>
+            </div>
+            <button class="btn secondary small" onclick="addReleaseTrack('${id}')">Add song to release</button>
+
+            <h4>Upload a new MP3 track</h4>
+            <p class="muted">Upload a new song directly into this release. The release publishing fee covers these tracks; no separate K50 song fee applies.</p>
+            <div class="field">
+              <label>Track title</label>
+              <input id="release-upload-title-${id}" maxlength="150" placeholder="Enter track title">
+            </div>
+            <div class="field">
+              <label>Genre</label>
+              <input id="release-upload-genre-${id}" maxlength="80" placeholder="Enter music genre">
+            </div>
+            <div class="field">
+              <label>Producer (optional)</label>
+              <input id="release-upload-producer-${id}" maxlength="100" placeholder="Producer name">
+            </div>
+            <div class="field">
+              <label>MP3 audio file (maximum 50 MB)</label>
+              <input id="release-upload-audio-${id}" type="file" accept=".mp3,audio/mpeg">
+            </div>
+            <div class="field">
+              <label><input id="release-upload-rights-${id}" type="checkbox"> I confirm that I own this music or have permission to distribute it.</label>
+            </div>
+            <button class="btn" id="release-upload-button-${id}" onclick="uploadReleaseTrack('${id}')">Upload MP3 track</button>
+          ` : `
+            <h4>Tracklist</h4>
+            <div class="tablewrap"><table>
+              <tr><th>#</th><th>Song</th></tr>
+              ${tracks.map((t,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(t.songs?.title || 'Song')}</td></tr>`).join('')}
+            </table></div>
+          `}
+          ${a.status === 'draft' && payment.status !== 'awaiting_verification' && payment.status !== 'confirmed' ? `
+            <h4>Submit publishing payment</h4>
+            <p>Send K${fee} to Airtel Money: <strong>0779 885 869</strong>.</p>
+            <div class="field">
+              <label>Transaction reference (optional)</label>
+              <input id="release-reference-${id}" maxlength="100" placeholder="Enter transaction reference">
+            </div>
+            <button class="btn" onclick="reportReleasePayment('${id}')">Report payment</button>
+            <p class="muted">After reporting, send your successful payment screenshot to <a href="https://wa.me/260779885869" target="_blank">WhatsApp 0779 885 869</a>. Include your artist name and release title.</p>
+          ` : ''}
+          ${payment.status === 'awaiting_verification' ? '<p>Payment reported. Waiting for admin verification. Your release is not yet approved or published.</p>' : ''}
+          ${payment.status === 'confirmed' ? '<p>Payment confirmed. Your one-time publishing fee is recorded.</p>' : ''}
+          ${a.status === 'changes_requested' ? `<button class="btn" onclick="resubmitMyRelease('${id}')">Resubmit release</button>` : ''}
+        </div>
+      `;
+    }
+
+    content.innerHTML = html;
+  } catch(e) {
+    content.innerHTML = '<p class="muted">' + escapeHtml(e.message) + '</p>';
+  }
+}
+
+async function createMyRelease(){
+  const title = document.getElementById('newReleaseTitle').value.trim();
+  const release_type = document.getElementById('newReleaseType').value;
+  const description = document.getElementById('newReleaseDescription').value.trim();
+  if (!title) return alert('Enter a release title.');
+  try {
+    await api('/my-releases', {method:'POST', body:{action:'create', title, release_type, description}});
+    await loadMyReleases();
+  } catch(e) { alert(e.message); }
+}
+
+async function updateMyRelease(id){
+  const title = document.getElementById('release-title-' + id).value.trim();
+  const description = document.getElementById('release-description-' + id).value;
+  if (!title) return alert('Enter a release title.');
+  try {
+    await api('/my-releases', {method:'PATCH', body:{action:'update', album_id:id, title, description}});
+    await loadMyReleases();
+  } catch(e) { alert(e.message); }
+}
+
+async function addReleaseTrack(id){
+  const song_id = document.getElementById('release-song-' + id).value;
+  if (!song_id) return alert('Choose a song first.');
+  try {
+    await api('/my-releases', {method:'PATCH', body:{action:'add_track', album_id:id, song_id}});
+    await loadMyReleases();
+  } catch(e) { alert(e.message); }
+}
+
+
+async function uploadReleaseTrack(id){
+  const titleField = document.getElementById('release-upload-title-' + id);
+  const genreField = document.getElementById('release-upload-genre-' + id);
+  const producerField = document.getElementById('release-upload-producer-' + id);
+  const audioField = document.getElementById('release-upload-audio-' + id);
+  const rightsField = document.getElementById('release-upload-rights-' + id);
+  const button = document.getElementById('release-upload-button-' + id);
+
+  const title = titleField.value.trim();
+  const genre = genreField.value.trim();
+  const producer = producerField.value.trim();
+  const audio = audioField.files && audioField.files[0];
+
+  if (!title) return alert('Enter the track title.');
+  if (!genre) return alert('Enter the music genre.');
+  if (!audio) return alert('Choose an MP3 file.');
+  if (!/\.mp3$/i.test(audio.name)) return alert('Please choose an MP3 file.');
+  if (audio.size > 50 * 1024 * 1024) return alert('The MP3 file must not exceed 50 MB.');
+  if (!rightsField.checked) return alert('Please confirm your music distribution rights.');
+  if (!supabaseReady || !sb) return alert('Supabase is not configured.');
+
+  let uploadedPaths = [];
+  let uploadCompleted = false;
+  button.disabled = true;
+  button.textContent = 'Preparing your MP3...';
+
+  try {
+    const { data: sessionData, error: sessionError } = await sb.auth.getSession();
+    if (sessionError || !sessionData.session) throw new Error('Please sign in again.');
+
+    if (typeof FFmpegWASM === 'undefined') {
+      throw new Error('The audio watermarking tool is not available. Please refresh and try again.');
+    }
+
+    const uid = sessionData.session.user.id;
+    const stamp = Date.now();
+    const safeAudioName = audio.name
+      .replace(/[^a-zA-Z0-9._-]/g, '-')
+      .replace(/-+/g, '-')
+      .slice(-100);
+
+    const originalPath = `${uid}/originals/${stamp}-${safeAudioName}`;
+    const watermarkedPath = `${uid}/watermarked/${stamp}-watermarked.mp3`;
+
+    const ffmpeg = new FFmpegWASM.FFmpeg();
+    await ffmpeg.load({
+      coreURL: '/ffmpeg-core.js',
+      wasmURL: '/ffmpeg-core.wasm'
+    });
+
+    const watermarkResponse = await fetch('/classic-house-watermark.mp3');
+    if (!watermarkResponse.ok) throw new Error('Could not load the Classic House watermark.');
+
+    await ffmpeg.writeFile(
+      'watermark.mp3',
+      new Uint8Array(await watermarkResponse.arrayBuffer())
+    );
+    await ffmpeg.writeFile('original.mp3', new Uint8Array(await audio.arrayBuffer()));
+
+    button.textContent = 'Applying Classic House watermark...';
+
+    const exitCode = await ffmpeg.exec([
+      '-i', 'watermark.mp3',
+      '-i', 'original.mp3',
+      '-i', 'watermark.mp3',
+      '-filter_complex', '[0:a][1:a][2:a]concat=n=3:v=0:a=1[out]',
+      '-map', '[out]',
+      '-codec:a', 'libmp3lame',
+      '-b:a', '192k',
+      'classic-house-processed.mp3'
+    ]);
+
+    if (exitCode !== 0) throw new Error('Could not process this MP3 file.');
+
+    const output = await ffmpeg.readFile('classic-house-processed.mp3');
+    const processedBlob = new Blob([output], { type: 'audio/mpeg' });
+    if (!processedBlob.size) throw new Error('The processed MP3 file is empty.');
+
+    button.textContent = 'Uploading audio...';
+
+    const storage = sb.storage.from('music');
+    const originalUpload = await storage.upload(originalPath, audio, {
+      contentType: audio.type || 'audio/mpeg',
+      upsert: false
+    });
+    if (originalUpload.error) throw originalUpload.error;
+    uploadedPaths.push(originalPath);
+
+    const watermarkedUpload = await storage.upload(watermarkedPath, processedBlob, {
+      contentType: 'audio/mpeg',
+      upsert: false
+    });
+    if (watermarkedUpload.error) throw watermarkedUpload.error;
+    uploadedPaths.push(watermarkedPath);
+
+    button.textContent = 'Adding track to release...';
+
+    const result = await api('/my-releases', {
+      method: 'PATCH',
+      body: {
+        action: 'upload_track',
+        album_id: id,
+        title,
+        genre,
+        producer,
+        audio_path: watermarkedPath,
+        original_audio_path: originalPath,
+        rights_confirmed: true
+      }
+    });
+
+    uploadCompleted = true;
+    alert(result.message || 'Track uploaded to your release.');
+    await loadMyReleases();
+  } catch (e) {
+    if (!uploadCompleted && uploadedPaths.length) {
+      try {
+        await sb.storage.from('music').remove(uploadedPaths);
+      } catch (_) {}
+    }
+    alert(e.message || 'Could not upload the release track.');
+  } finally {
+    if (!uploadCompleted && button.isConnected) {
+      button.disabled = false;
+      button.textContent = 'Upload MP3 track';
+    }
+  }
+}
+
+async function removeReleaseTrack(id, track_id){
+  if (!confirm('Remove this song from the release tracklist?')) return;
+  try {
+    await api('/my-releases', {method:'PATCH', body:{action:'remove_track', album_id:id, track_id}});
+    await loadMyReleases();
+  } catch(e) { alert(e.message); }
+}
+
+async function reportReleasePayment(id){
+  const transaction_reference = document.getElementById('release-reference-' + id).value.trim();
+  if (!confirm('Have you sent the correct publishing fee to Airtel Money 0779 885 869?')) return;
+  try {
+    const result = await api('/release-payments', {method:'POST', body:{album_id:id, transaction_reference}});
+    alert(result.message || 'Payment report submitted. Send your payment screenshot through WhatsApp.');
+    await loadMyReleases();
+  } catch(e) { alert(e.message); }
+}
+
+async function resubmitMyRelease(id){
+  if (!confirm('Resubmit this release for admin review? Your confirmed payment will be reused.')) return;
+  try {
+    const result = await api('/my-releases', {method:'POST', body:{action:'resubmit', album_id:id}});
+    alert(result.message || 'Release resubmitted for review.');
+    await loadMyReleases();
+  } catch(e) { alert(e.message); }
+}
+
 async function dashTab(which,el){
 if((which==='admin'||which==='artists')&&dashboardUserRole!=='admin'){
 return;
@@ -939,6 +1361,10 @@ document.getElementById('dashStats').style.display =
 if(el){
 document.querySelectorAll('#dashboardModal .tab').forEach(x=>x.classList.remove('active'));
 el.classList.add('active');
+}
+if(which==='releases'){
+await loadMyReleases();
+return;
 }
 if(which==='profile'){
 await loadArtistProfile();
@@ -969,8 +1395,67 @@ if(which!=='admin')return;
 try{
 const d=await api('/admin-songs');
 document.getElementById('dashContent').innerHTML=`<div class="tablewrap"><table><tr><th>Song / Artist</th><th>Payment</th><th>Song status</th><th>Admin action</th></tr>${(d.songs||[]).map(s=>`<tr><td>${escapeHtml(s.title)}<br><small class="muted">${escapeHtml(s.artist)}</small></td><td>${escapeHtml(s.payment_status)}<br><small class="muted">${escapeHtml(s.payments?.[0]?.method||'')} ${s.payments?.[0]?.provider_reference?'<br>Ref: '+escapeHtml(s.payments[0].provider_reference):''}</small></td><td>${escapeHtml(s.status)}${s.removed_at?'<br><small class="muted">Removed</small>':''}</td><td>${s.removed_at?'<span class="muted">Removed</span>':(s.payment_status==='awaiting_verification'?`<button class="btn small" onclick="confirmArtistPayment('${s.id}')">Confirm K50 received</button>`:s.status==='pending_review'?`<button class="btn small" onclick="reviewSong('${s.id}','published')">Approve</button> <button class="btn secondary small" onclick="reviewSong('${s.id}','rejected')">Reject</button>`:'—')+` <button class="btn secondary small" onclick="removeSong('${s.id}')">Remove song</button>`}</td></tr>`).join('')}</table></div><p class="muted" style="font-size:12px">Only confirm payments after checking your Airtel Money account. Removed songs disappear from the public platform, while payment records are retained.</p>`;
+const releaseData = await api('/admin-releases');
+const releaseRows = (releaseData.releases || []).map(r => {
+  const payments = (r.release_payments || []).slice().sort(
+    (a,b) => new Date(b.created_at) - new Date(a.created_at)
+  );
+  const payment = payments[0] || {};
+  const tracks = (r.album_tracks || []).slice().sort(
+    (a,b) => a.track_number - b.track_number
+  );
+  const trackNames = tracks.map(t =>
+    escapeHtml(t.songs?.title || 'Unknown song')
+  ).join('<br>') || 'No tracks';
+  let actions = '—';
+
+  if (r.status === 'pending_payment' && payment.status === 'awaiting_verification') {
+    actions = `<button class="btn small" onclick="confirmReleasePayment('${payment.id}')">Confirm K${escapeHtml(payment.amount)} received</button>`;
+  } else if (r.status === 'pending_review' && payment.status === 'confirmed') {
+    actions = `<button class="btn small" onclick="reviewRelease('${r.id}','published')">Publish</button>
+      <button class="btn secondary small" onclick="reviewRelease('${r.id}','changes_requested')">Request changes</button>
+      <button class="btn secondary small" onclick="reviewRelease('${r.id}','rejected')">Reject</button>`;
+  }
+
+  return `<tr>
+    <td>${escapeHtml(r.title)}<br><small class="muted">${escapeHtml(r.release_type)} · ${escapeHtml(r.artist_name || 'Unknown artist')}</small></td>
+    <td>${trackNames}</td>
+    <td>${escapeHtml(r.status)}</td>
+    <td>K${escapeHtml(payment.amount ?? '—')}<br>${escapeHtml(payment.status || 'No payment')}<br><small class="muted">Ref: ${escapeHtml(payment.transaction_reference || 'Not supplied')}</small></td>
+    <td>${actions}</td>
+  </tr>`;
+}).join('');
+
+document.getElementById('dashContent').innerHTML += `
+  <h3 style="margin-top:24px">Album &amp; EP Review</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Release / Artist ID</th><th>Tracklist</th><th>Status</th><th>Payment</th><th>Admin action</th></tr>
+    ${releaseRows || '<tr><td colspan="5">No album or EP releases yet.</td></tr>'}
+  </table></div>
+  <p class="muted" style="font-size:12px">Verify every Airtel Money payment against your account before confirming. Only publish releases after checking their tracklists.</p>
+`;
 }catch(e){document.getElementById('dashContent').innerHTML='<p class="muted">'+escapeHtml(e.message)+'</p>';}
 }
+async function confirmReleasePayment(id){
+  if(!confirm('Have you checked Airtel Money and confirmed this release payment was received?'))return;
+  try{
+    const d=await api('/admin-releases',{method:'PATCH',body:{action:'confirm_payment',payment_id:id}});
+    alert(d.message);
+    await dashTab('admin');
+  }catch(e){alert(e.message);}
+}
+
+async function reviewRelease(id,status){
+  const labels={published:'publish this release',changes_requested:'request changes to this release',rejected:'reject this release'};
+  if(!confirm('Are you sure you want to '+labels[status]+'?'))return;
+  try{
+    const d=await api('/admin-releases',{method:'PATCH',body:{action:'review_release',album_id:id,status}});
+    alert(d.message);
+    await dashTab('admin');
+    if(status==='published') await loadSongs();
+  }catch(e){alert(e.message);}
+}
+
 async function confirmArtistPayment(id){if(!confirm('Have you checked your Airtel Money account and confirmed the K50 was received?'))return;try{const d=await api('/admin-songs',{method:'PATCH',body:{song_id:id,action:'confirm_payment'}});alert(d.message);await dashTab('admin');}catch(e){alert(e.message);}}
 async function reviewSong(id,status){try{await api('/admin-songs',{method:'PATCH',body:{song_id:id,status}});await dashTab('admin');await loadSongs();}catch(e){alert(e.message);}}
 async function removeSong(id){
@@ -1234,11 +1719,30 @@ function downloadSong(id){
 function syncAccountNav() {
   const button = document.getElementById('accountNavButton');
   if (button) button.textContent = session ? 'My Dashboard' : 'Artist Login';
+  const artistButton = document.getElementById('artistDashboardButton');
+  if (artistButton) artistButton.textContent = session ? 'My Dashboard' : 'Open artist dashboard';
 }
 
-function openAccountPortal() {
-  if (session) showDashboard();
-  else openModal('loginModal');
+async function openAccountPortal() {
+  if (!sb) {
+    openModal('loginModal');
+    return;
+  }
+  try {
+    const {data, error} = await sb.auth.getSession();
+    if (error) throw error;
+    session = data.session;
+    if (session) {
+      currentArtist = session.user.user_metadata?.artist_name || session.user.email || '';
+      syncAccountNav();
+      await showDashboard();
+    } else {
+      syncAccountNav();
+      openModal('loginModal');
+    }
+  } catch (error) {
+    alert('Could not restore your login: ' + error.message);
+  }
 }
 
 async function logoutDashboard() {

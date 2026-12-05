@@ -52,6 +52,7 @@ export default async function handler(req, res) {
             created_at
           )
         `)
+        .is('release_album_id', null)
         .order('created_at', { ascending: false })
         .limit(200);
 
@@ -121,7 +122,7 @@ export default async function handler(req, res) {
       if (action === 'confirm_payment') {
         const { data: song, error: lookupError } = await db
           .from('songs')
-          .select('id, payment_status, removed_at')
+          .select('id, payment_status, removed_at, release_album_id')
           .eq('id', song_id)
           .single();
 
@@ -129,6 +130,9 @@ export default async function handler(req, res) {
           return send(res, 404, { error: 'Song not found.' });
         }
 
+        if (song.release_album_id) {
+          return send(res, 409, { error: 'Album and EP tracks are processed through their release review.' });
+        }
         if (song.removed_at) {
           return send(res, 409, {
             error: 'This song has been removed and cannot be processed.'
@@ -181,6 +185,7 @@ export default async function handler(req, res) {
         .update({ status })
         .eq('id', song_id)
         .eq('payment_status', 'paid')
+        .is('release_album_id', null)
         .is('removed_at', null)
         .select('id, status')
         .single();

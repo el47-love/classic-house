@@ -12,8 +12,9 @@ export default async function handler(req, res) {
     if (!song_id) return send(res, 400, { error: 'song_id is required' });
 
     const { data: song, error: lookupError } = await db.from('songs')
-      .select('id,user_id,title,payment_status').eq('id', song_id).single();
+      .select('id,user_id,title,payment_status,release_album_id').eq('id', song_id).single();
     if (lookupError || !song || song.user_id !== auth.user.id) return send(res, 404, { error: 'Song not found' });
+    if (song.release_album_id) return send(res, 409, { error: 'Album and EP tracks are covered by the release publishing fee.' });
     if (song.payment_status === 'paid') return send(res, 409, { error: 'This song payment has already been confirmed.' });
     if (song.payment_status === 'awaiting_verification') return send(res, 409, { error: 'Your payment report is already awaiting administrator verification.' });
 
