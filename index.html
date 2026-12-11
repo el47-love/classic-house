@@ -1053,6 +1053,11 @@ async function loadMyReleases(){
           </select>
         </div>
         <div class="field">
+          <label>Cover photo (required)</label>
+          <input id="newReleaseCover" type="file" accept="image/jpeg,image/png,image/webp">
+          <small>JPG, PNG or WebP. Maximum size: 8 MB.</small>
+        </div>
+        <div class="field">
           <label>Description (optional)</label>
           <textarea id="newReleaseDescription" maxlength="2000" placeholder="Tell listeners about this release"></textarea>
         </div>
@@ -1163,135 +1168,103 @@ async function loadMyReleases(){
   }
 }
 
-async function createMyRelease(){
-  const title = document.getElementById('newReleaseTitle').value.trim();
-  const release_type = document.getElementById('newReleaseType').value;
-  const description = document.getElementById('newReleaseDescription').value.trim();
-  if (!title) return alert('Enter a release title.');
-  try {
-    await api('/my-releases', {method:'POST', body:{action:'create', title, release_type, description}});
-    await loadMyReleases();
-  } catch(e) { alert(e.message); }
-}
-
-async function updateMyRelease(id){
-  const title = document.getElementById('release-title-' + id).value.trim();
-  const description = document.getElementById('release-description-' + id).value;
-  if (!title) return alert('Enter a release title.');
-  try {
-    await api('/my-releases', {method:'PATCH', body:{action:'update', album_id:id, title, description}});
-    await loadMyReleases();
-  } catch(e) { alert(e.message); }
-}
-
-async function addReleaseTrack(id){
-  const song_id = document.getElementById('release-song-' + id).value;
-  if (!song_id) return alert('Choose a song first.');
-  try {
-    await api('/my-releases', {method:'PATCH', body:{action:'add_track', album_id:id, song_id}});
-    await loadMyReleases();
-  } catch(e) { alert(e.message); }
-}
-
 
 async function uploadReleaseTrack(id){
-  const titleField = document.getElementById('release-upload-title-' + id);
-  const genreField = document.getElementById('release-upload-genre-' + id);
-  const producerField = document.getElementById('release-upload-producer-' + id);
-  const audioField = document.getElementById('release-upload-audio-' + id);
-  const rightsField = document.getElementById('release-upload-rights-' + id);
-  const button = document.getElementById('release-upload-button-' + id);
+  const titleInput = document.getElementById(`release-upload-title-${id}`);
+  const genreInput = document.getElementById(`release-upload-genre-${id}`);
+  const producerInput = document.getElementById(`release-upload-producer-${id}`);
+  const audioInput = document.getElementById(`release-upload-audio-${id}`);
+  const rightsInput = document.getElementById(`release-upload-rights-${id}`);
+  const button = document.getElementById(`release-upload-button-${id}`);
 
-  const title = titleField.value.trim();
-  const genre = genreField.value.trim();
-  const producer = producerField.value.trim();
-  const audio = audioField.files && audioField.files[0];
+  const title = titleInput?.value.trim() || '';
+  const genre = genreInput?.value.trim() || '';
+  const producer = producerInput?.value.trim() || '';
+  const audio = audioInput?.files?.[0];
 
-  if (!title) return alert('Enter the track title.');
+  if (!title) return alert('Enter the song title.');
   if (!genre) return alert('Enter the music genre.');
-  if (!audio) return alert('Choose an MP3 file.');
-  if (!/\.mp3$/i.test(audio.name)) return alert('Please choose an MP3 file.');
-  if (audio.size > 50 * 1024 * 1024) return alert('The MP3 file must not exceed 50 MB.');
-  if (!rightsField.checked) return alert('Please confirm your music distribution rights.');
-  if (!supabaseReady || !sb) return alert('Supabase is not configured.');
+  if (!audio) return alert('Choose an MP3 audio file.');
+  if (!audio.name.toLowerCase().endsWith('.mp3')) return alert('Please choose an MP3 file.');
+  if (audio.size > 50 * 1024 * 1024) return alert('MP3 must be 50 MB or smaller.');
+  if (!rightsInput?.checked) return alert('Please confirm that you own this music or have permission to distribute it.');
+  if (!sb) return alert('Supabase is not configured.');
 
-  let uploadedPaths = [];
-  let uploadCompleted = false;
-  button.disabled = true;
-  button.textContent = 'Preparing your MP3...';
+  let ffmpeg = null;
+  const uploadedPaths = [];
 
   try {
-    const { data: sessionData, error: sessionError } = await sb.auth.getSession();
-    if (sessionError || !sessionData.session) throw new Error('Please sign in again.');
+    const { data, error: sessionError } = await sb.auth.getSession();
+    if (sessionError || !data.session) throw new Error('Please sign in again.');
 
-    if (typeof FFmpegWASM === 'undefined') {
-      throw new Error('The audio watermarking tool is not available. Please refresh and try again.');
+    const uid = data.session.user.id;
+    const stamp = Date.now();
+    const safeName = audio.name.replace(/[^a-zA-Z0-9._-]/g, '_') || 'song.mp3';
+    const originalPath = `${uid}/originals/${stamp}-${safeName}`;
+    const watermarkedPath = `${uid}/watermarked/${stamp}-release-watermarked.mp3`;
+
+    if (button) {
+      button.disabled = true;
+      button.textContent = 'Processing audio... Please wait';
     }
 
-    const uid = sessionData.session.user.id;
-    const stamp = Date.now();
-    const safeAudioName = audio.name
-      .replace(/[^a-zA-Z0-9._-]/g, '-')
-      .replace(/-+/g, '-')
-      .slice(-100);
+    if (typeof FFmpegWASM === 'undefined') {
+      throw new Error('Audio processing library is not available. Please try again later.');
+    }
 
-    const originalPath = `${uid}/originals/${stamp}-${safeAudioName}`;
-    const watermarkedPath = `${uid}/watermarked/${stamp}-watermarked.mp3`;
+    ffmpeg = new FFmpegWASM.FFmpeg();
+    ffmpeg.on('log', ({ message }) => console.log(message));
 
-    const ffmpeg = new FFmpegWASM.FFmpeg();
     await ffmpeg.load({
       coreURL: '/ffmpeg-core.js',
       wasmURL: '/ffmpeg-core.wasm'
     });
 
     const watermarkResponse = await fetch('/classic-house-watermark.mp3');
-    if (!watermarkResponse.ok) throw new Error('Could not load the Classic House watermark.');
+    if (!watermarkResponse.ok) throw new Error('Classic House watermark could not be loaded.');
 
-    await ffmpeg.writeFile(
-      'watermark.mp3',
-      new Uint8Array(await watermarkResponse.arrayBuffer())
-    );
-    await ffmpeg.writeFile('original.mp3', new Uint8Array(await audio.arrayBuffer()));
+    await ffmpeg.writeFile('watermark.mp3',
+      new Uint8Array(await watermarkResponse.arrayBuffer()));
+    await ffmpeg.writeFile('original.mp3',
+      new Uint8Array(await audio.arrayBuffer()));
 
-    button.textContent = 'Applying Classic House watermark...';
+    if (button) button.textContent = 'Adding Classic House watermark...';
 
     const exitCode = await ffmpeg.exec([
       '-i', 'watermark.mp3',
       '-i', 'original.mp3',
       '-i', 'watermark.mp3',
-      '-filter_complex', '[0:a][1:a][2:a]concat=n=3:v=0:a=1[out]',
+      '-filter_complex',
+      '[0:a][1:a][2:a]concat=n=3:v=0:a=1[out]',
       '-map', '[out]',
       '-codec:a', 'libmp3lame',
       '-b:a', '192k',
       'classic-house-processed.mp3'
     ]);
 
-    if (exitCode !== 0) throw new Error('Could not process this MP3 file.');
+    if (exitCode !== 0) throw new Error('Watermark processing failed. No song was uploaded.');
 
     const output = await ffmpeg.readFile('classic-house-processed.mp3');
     const processedBlob = new Blob([output], { type: 'audio/mpeg' });
-    if (!processedBlob.size) throw new Error('The processed MP3 file is empty.');
+    if (!processedBlob.size) throw new Error('Processed audio is empty. Upload cancelled.');
 
-    button.textContent = 'Uploading audio...';
+    if (button) button.textContent = 'Uploading protected audio...';
 
-    const storage = sb.storage.from('music');
-    const originalUpload = await storage.upload(originalPath, audio, {
-      contentType: audio.type || 'audio/mpeg',
-      upsert: false
-    });
+    const originalUpload = await sb.storage.from('music').upload(
+      originalPath, audio, { contentType: 'audio/mpeg', upsert: false }
+    );
     if (originalUpload.error) throw originalUpload.error;
     uploadedPaths.push(originalPath);
 
-    const watermarkedUpload = await storage.upload(watermarkedPath, processedBlob, {
-      contentType: 'audio/mpeg',
-      upsert: false
-    });
-    if (watermarkedUpload.error) throw watermarkedUpload.error;
+    const protectedUpload = await sb.storage.from('music').upload(
+      watermarkedPath, processedBlob, { contentType: 'audio/mpeg', upsert: false }
+    );
+    if (protectedUpload.error) throw protectedUpload.error;
     uploadedPaths.push(watermarkedPath);
 
-    button.textContent = 'Adding track to release...';
+    if (button) button.textContent = 'Adding track to release...';
 
-    const result = await api('/my-releases', {
+    await api('/my-releases', {
       method: 'PATCH',
       body: {
         action: 'upload_track',
@@ -1305,21 +1278,53 @@ async function uploadReleaseTrack(id){
       }
     });
 
-    uploadCompleted = true;
-    alert(result.message || 'Track uploaded to your release.');
+    uploadedPaths.length = 0;
+    alert('Track uploaded and added to your release successfully.');
     await loadMyReleases();
-  } catch (e) {
-    if (!uploadCompleted && uploadedPaths.length) {
-      try {
-        await sb.storage.from('music').remove(uploadedPaths);
-      } catch (_) {}
+
+  } catch (err) {
+    if (uploadedPaths.length) {
+      await sb.storage.from('music').remove(uploadedPaths).catch(() => {});
     }
-    alert(e.message || 'Could not upload the release track.');
+    alert('Track upload could not be completed: ' + (err.message || 'Please try again.'));
   } finally {
-    if (!uploadCompleted && button.isConnected) {
+    if (ffmpeg) {
+      try { ffmpeg.terminate(); } catch (err) {}
+    }
+    if (button) {
       button.disabled = false;
       button.textContent = 'Upload MP3 track';
     }
+  }
+}
+
+async function createMyRelease(){
+  const title = document.getElementById('newReleaseTitle').value.trim();
+  const release_type = document.getElementById('newReleaseType').value;
+  const description = document.getElementById('newReleaseDescription').value.trim();
+  const coverFile = document.getElementById('newReleaseCover').files[0];
+  if (!title) return alert('Enter a release title.');
+  if (!coverFile) return alert('Choose a cover photo for this release.');
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(coverFile.type)) return alert('Cover photo must be JPG, PNG or WebP.');
+  if (coverFile.size > 8 * 1024 * 1024) return alert('Cover photo must not exceed 8 MB.');
+  if (!sb) return alert('Supabase is not configured.');
+  let uploadedCoverPath = null;
+  try {
+    const { data: sessionData, error: sessionError } = await sb.auth.getSession();
+    if (sessionError || !sessionData.session) throw new Error('Please sign in again.');
+    const artistId = sessionData.session.user.id;
+    const safeName = coverFile.name.replace(/[^a-zA-Z0-9._-]/g, '-').replace(/-+/g, '-').slice(-100);
+    uploadedCoverPath = `${artistId}/covers/${Date.now()}-release-cover-${safeName}`;
+    const { error: uploadError } = await sb.storage.from('music').upload(uploadedCoverPath, coverFile, {
+      upsert: false,
+      contentType: coverFile.type
+    });
+    if (uploadError) throw uploadError;
+    await api('/my-releases', {method:'POST', body:{action:'create', title, release_type, description, cover_path:uploadedCoverPath}});
+    await loadMyReleases();
+  } catch(e) {
+    if (uploadedCoverPath) await sb.storage.from('music').remove([uploadedCoverPath]).catch(() => {});
+    alert(e.message || 'Could not create the release.');
   }
 }
 

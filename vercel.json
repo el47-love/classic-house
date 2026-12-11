@@ -22,15 +22,39 @@
   "rewrites": [
     {
       "source": "/song/:id/:slug",
-      "destination": "/api/song-page?id=:id"
+      "destination": "/api/seo-pages?handler=song-page&id=:id"
     },
     {
       "source": "/artist/:slug",
-      "destination": "/api/artist-page?slug=:slug"
+      "destination": "/api/seo-pages?handler=artist-page&slug=:slug"
     },
     {
       "source": "/sitemap.xml",
-      "destination": "/api/sitemap"
+      "destination": "/api/seo-pages?handler=sitemap"
+    },
+    {
+      "source": "/api/song-page",
+      "destination": "/api/seo-pages?handler=song-page"
+    },
+    {
+      "source": "/api/artist-page",
+      "destination": "/api/seo-pages?handler=artist-page"
+    },
+    {
+      "source": "/api/sitemap",
+      "destination": "/api/seo-pages?handler=sitemap"
+    },
+    {
+      "source": "/api/artist-image",
+      "destination": "/api/artist-tools?handler=artist-image"
+    },
+    {
+      "source": "/api/artist-profile",
+      "destination": "/api/artist-tools?handler=artist-profile"
+    },
+    {
+      "source": "/api/artists",
+      "destination": "/api/artist-tools?handler=artists"
     }
   ]
 }

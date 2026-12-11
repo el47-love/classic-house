@@ -137,6 +137,12 @@ export default async function handler(req, res) {
         return send(res, 400, { error: 'Description is too long.' });
       }
 
+      const coverPath = typeof body.cover_path === 'string' ? body.cover_path : '';
+      const safeCoverPath = new RegExp(`^${artistId}/covers/[A-Za-z0-9._-]+$`);
+      if (!safeCoverPath.test(coverPath) || coverPath.includes('..') || coverPath.includes(String.fromCharCode(92))) {
+        return send(res, 400, { error: 'Upload a valid release cover photo before creating the release.' });
+      }
+
       const { data, error } = await db
         .from('albums')
         .insert({
@@ -144,6 +150,7 @@ export default async function handler(req, res) {
           title,
           release_type: releaseType,
           description: description || null,
+          cover_path: coverPath,
           status: 'draft'
         })
         .select('id, title, release_type, status')
